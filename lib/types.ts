@@ -36,5 +36,16 @@ export interface EmailLog {
 export interface AppMode {
   hasApiKey: boolean;
   testOverride: string | null;
+  overrideSource: "panel" | "env" | "none";
   from: string;
+  fromSource: "panel" | "env" | "default";
+  /** Valores crudos tal como llegan del entorno (para diagnosticar) */
+  env: { RESEND_FROM: string | null; TEST_EMAIL_OVERRIDE: string | null };
+}
+
+export interface Settings {
+  /** Remitente definido desde el panel (tiene prioridad sobre RESEND_FROM) */
+  from?: string;
+  /** undefined = usar la variable de entorno; null = desactivado desde el panel */
+  testOverride?: string | null;
 }

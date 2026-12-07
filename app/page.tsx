@@ -6,6 +6,7 @@ import HistoryPanel from "@/components/HistoryPanel";
 import InvoiceTable from "@/components/InvoiceTable";
 import KpiCards from "@/components/KpiCards";
 import PreviewModal from "@/components/PreviewModal";
+import SettingsPanel from "@/components/SettingsPanel";
 import type { AppMode, EmailLog, Invoice } from "@/lib/types";
 
 interface Toast {
@@ -92,16 +93,15 @@ export default function Dashboard() {
         </button>
       </header>
 
-      {mode && !mode.hasApiKey && (
-        <div className="rounded-lg border border-slate-200 bg-slate-100 px-4 py-3 text-sm text-slate-700">
-          <b>Modo simulación:</b> no hay <code>RESEND_API_KEY</code> en <code>.env.local</code>, los correos se
-          registran pero no se envían.
-        </div>
-      )}
-      {mode?.hasApiKey && mode.testOverride && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          <b>Modo prueba:</b> todos los correos se redirigen a <b>{mode.testOverride}</b> (remitente: {mode.from}).
-        </div>
+      {mode && (
+        <SettingsPanel
+          mode={mode}
+          onSaved={(m, msg) => {
+            setMode(m);
+            setToast({ kind: "ok", text: msg });
+          }}
+          onError={(msg) => setToast({ kind: "error", text: msg })}
+        />
       )}
 
       <KpiCards invoices={invoices} history={history} />

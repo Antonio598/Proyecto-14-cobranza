@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { getInvoice, logEmail } from "./store";
+import { getInvoice, getSettings, logEmail } from "./store";
 import { buildEmail } from "./templates";
 import type { AppMode, EmailLog } from "./types";
 
@@ -12,19 +12,42 @@ function clean(value: string | undefined): string {
   return (value ?? "").trim().replace(/^(['"])(.*)\1$/, "$2").trim();
 }
 
-function resolveFrom(): string {
-  const v = clean(process.env.RESEND_FROM);
-  if (EMAIL.test(v) || NAMED_EMAIL.test(v)) return v;
-  if (v) console.warn(`RESEND_FROM inválido (${JSON.stringify(v)}); usando ${DEFAULT_FROM}`);
-  return DEFAULT_FROM;
+export const isValidFrom = (v: string) => EMAIL.test(v) || NAMED_EMAIL.test(v);
+export const isValidEmail = (v: string) => EMAIL.test(v);
+
+function resolveFrom(): { from: string; source: "panel" | "env" | "default"; envRaw: string | null } {
+  const ui = getSettings().from;
+  const raw = process.env.RESEND_FROM ?? null;
+  if (ui && isValidFrom(ui)) return { from: ui, source: "panel", envRaw: raw };
+  const v = clean(raw ?? undefined);
+  if (isValidFrom(v)) return { from: v, source: "env", envRaw: raw };
+  if (v) console.warn(`RESEND_FROM inválido (${JSON.stringify(raw)}); usando ${DEFAULT_FROM}`);
+  return { from: DEFAULT_FROM, source: "default", envRaw: raw };
 }
 
 export function getMode(): AppMode {
-  const override = clean(process.env.TEST_EMAIL_OVERRIDE);
+  const settings = getSettings();
+  const envOverride = clean(process.env.TEST_EMAIL_OVERRIDE);
+  const { from, source, envRaw } = resolveFrom();
+  let testOverride: string | null = null;
+  let overrideSource: AppMode["overrideSource"] = "none";
+  if (settings.testOverride !== undefined) {
+    testOverride = settings.testOverride;
+    overrideSource = "panel";
+  } else if (isValidEmail(envOverride)) {
+    testOverride = envOverride;
+    overrideSource = "env";
+  }
   return {
     hasApiKey: Boolean(clean(process.env.RESEND_API_KEY)),
-    testOverride: EMAIL.test(override) ? override : null,
-    from: resolveFrom(),
+    testOverride,
+    overrideSource,
+    from,
+    fromSource: source,
+    env: {
+      RESEND_FROM: envRaw,
+      TEST_EMAIL_OVERRIDE: process.env.TEST_EMAIL_OVERRIDE ?? null,
+    },
   };
 }
 
