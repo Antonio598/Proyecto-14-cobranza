@@ -3,11 +3,28 @@ import { getInvoice, logEmail } from "./store";
 import { buildEmail } from "./templates";
 import type { AppMode, EmailLog } from "./types";
 
+const DEFAULT_FROM = "Cobranza <onboarding@resend.dev>";
+const EMAIL = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/;
+const NAMED_EMAIL = /^[^<>]+<[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>$/;
+
+// Paneles como Easypanel guardan las comillas literalmente: "Cobranza <a@b.com>" → Cobranza <a@b.com>
+function clean(value: string | undefined): string {
+  return (value ?? "").trim().replace(/^(['"])(.*)\1$/, "$2").trim();
+}
+
+function resolveFrom(): string {
+  const v = clean(process.env.RESEND_FROM);
+  if (EMAIL.test(v) || NAMED_EMAIL.test(v)) return v;
+  if (v) console.warn(`RESEND_FROM inválido (${JSON.stringify(v)}); usando ${DEFAULT_FROM}`);
+  return DEFAULT_FROM;
+}
+
 export function getMode(): AppMode {
+  const override = clean(process.env.TEST_EMAIL_OVERRIDE);
   return {
-    hasApiKey: Boolean(process.env.RESEND_API_KEY),
-    testOverride: process.env.TEST_EMAIL_OVERRIDE || null,
-    from: process.env.RESEND_FROM || "Cobranza <onboarding@resend.dev>",
+    hasApiKey: Boolean(clean(process.env.RESEND_API_KEY)),
+    testOverride: EMAIL.test(override) ? override : null,
+    from: resolveFrom(),
   };
 }
 
@@ -15,7 +32,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function sendReminders(ids: string[]): Promise<EmailLog[]> {
   const mode = getMode();
-  const resend = mode.hasApiKey ? new Resend(process.env.RESEND_API_KEY) : null;
+  const resend = mode.hasApiKey ? new Resend(clean(process.env.RESEND_API_KEY)) : null;
   const results: EmailLog[] = [];
 
   for (const id of ids) {
