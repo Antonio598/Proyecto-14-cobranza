@@ -36,7 +36,7 @@ export interface EmailLog {
 export interface AppMode {
   hasApiKey: boolean;
   testOverride: string | null;
-  overrideSource: "panel" | "env" | "none";
+  overrideSource: "panel" | "env" | "default" | "none";
   from: string;
   fromSource: "panel" | "env" | "default";
   /** Valores crudos tal como llegan del entorno (para diagnosticar) */

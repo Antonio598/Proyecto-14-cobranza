@@ -4,6 +4,8 @@ import { buildEmail } from "./templates";
 import type { AppMode, EmailLog } from "./types";
 
 const DEFAULT_FROM = "Cobranza <onboarding@resend.dev>";
+// Email de prueba por defecto si no hay TEST_EMAIL_OVERRIDE ni valor guardado en el panel
+const DEFAULT_TEST_EMAIL = "marc@automizeai.es";
 const EMAIL = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/;
 const NAMED_EMAIL = /^[^<>]+<[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>$/;
 
@@ -37,6 +39,9 @@ export function getMode(): AppMode {
   } else if (isValidEmail(envOverride)) {
     testOverride = envOverride;
     overrideSource = "env";
+  } else {
+    testOverride = DEFAULT_TEST_EMAIL;
+    overrideSource = "default";
   }
   return {
     hasApiKey: Boolean(clean(process.env.RESEND_API_KEY)),

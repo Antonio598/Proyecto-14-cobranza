@@ -21,13 +21,18 @@ export const LEVEL_LABEL: Record<Level, string> = {
   final: "Aviso final",
 };
 
-const currency = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+const currency = new Intl.NumberFormat("es-ES", {
+  style: "currency",
+  currency: "EUR",
+  // es-ES no agrupa miles en cifras de 4 dígitos por defecto (4890,50 €)
+  useGrouping: "always",
+} as Intl.NumberFormatOptions);
 export const money = (n: number) => currency.format(n);
 
-const dateFmt = new Intl.DateTimeFormat("es-MX", { day: "2-digit", month: "short", year: "numeric" });
+const dateFmt = new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "short", year: "numeric" });
 export const fmtDate = (iso: string) => dateFmt.format(new Date(iso));
 
-const dateTimeFmt = new Intl.DateTimeFormat("es-MX", {
+const dateTimeFmt = new Intl.DateTimeFormat("es-ES", {
   day: "2-digit",
   month: "short",
   hour: "2-digit",

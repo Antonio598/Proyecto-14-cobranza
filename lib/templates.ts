@@ -1,9 +1,7 @@
 import type { Invoice, Level } from "./types";
-import { daysOverdue, fmtDate, levelFor, money as fmtMoney } from "./utils";
+import { daysOverdue, fmtDate, levelFor, money } from "./utils";
 
-const money = (n: number) => `${fmtMoney(n)} MXN`;
-
-const COMPANY = "Tu Empresa S.A. de C.V.";
+const COMPANY = "Tu Empresa S.L.";
 
 interface Tone {
   color: string;

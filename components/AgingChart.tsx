@@ -33,7 +33,7 @@ export default function AgingChart({ invoices }: { invoices: Invoice[] }) {
               tickLine={false}
               axisLine={false}
               fontSize={12}
-              tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`}
+              tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k €`}
             />
             <Tooltip
               cursor={{ fill: "#f1f5f9" }}
